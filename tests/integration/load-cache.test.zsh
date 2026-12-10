@@ -71,7 +71,6 @@ sandbox="$(mktemp -d)"
     "${_ZPM_file_for_async_source["$_async_key"]}" 'async source file recorded'
 
   # Generate the cache and assert its content.
-  # 'is' is the cache-invalidation key @zpm-background-initialization writes to $ZSH_TMP_DIR/is
   is='test'
   @zpm-background-initialization
 

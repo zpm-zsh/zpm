@@ -40,6 +40,20 @@ sandbox="$(mktemp -d)"
   local _key2='@dir/completions-only'
   assert_eq '0' "$([[ -n "${_ZPM_file_for_source["$_key2"]}" ]] && echo 1 || echo 0)" 'apply:fpath does not source plugin'
   assert_eq '1' "$([[ -f "${ZSH_TMP_DIR}/functions/_comp" ]] && echo 1 || echo 0)" 'apply:fpath copied function to tmp functions'
+
+  # Test 3: no functions/ dir, completions in the root: only they are functions
+  local plugin3_dir="${_ZPM_PLUGINS_DIR}/@dir---root-comps"
+  mkdir -p "${plugin3_dir}/.git" "${plugin3_dir}/lib"
+  echo "#comp" > "${plugin3_dir}/_rootcomp"
+  echo "ref" > "${plugin3_dir}/.git/HEAD"
+  echo "# readme" > "${plugin3_dir}/README.md"
+  echo "true" > "${plugin3_dir}/lib/helper.zsh"
+  echo "true" > "${plugin3_dir}/root-comps.plugin.zsh"
+
+  @zpm-load-plugins '@dir/root-comps'
+  assert_eq '1' "$([[ -f "${ZSH_TMP_DIR}/functions/_rootcomp" ]] && echo 1 || echo 0)" 'root completion copied'
+  assert_eq '' "$(cd "${ZSH_TMP_DIR}/functions" && print -r -- .git(N) README.md(N) lib(N) root-comps.plugin.zsh(N))" \
+    'nothing else of the plugin root is copied'
 } always {
   [[ -n "${sandbox}" ]] && rm -rf "${sandbox}"
 }

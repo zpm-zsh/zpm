@@ -1,6 +1,6 @@
 #!/usr/bin/env zsh
 
-mkdir -p "${ZSH_TMP_DIR}" "${ZSH_TMP_DIR}/functions" "${ZSH_TMP_DIR}/bin" "${ZSH_DATA_HOME}" "${ZSH_DATA_HOME}/plugins" "${ZSH_DATA_HOME}/functions" "${ZSH_DATA_HOME}/scripts" "${ZSH_DATA_HOME}/site-functions" "${ZSH_CACHE_HOME}"
+mkdir -p "${ZSH_TMP_DIR}/functions" "${ZSH_TMP_DIR}/bin" "${ZSH_DATA_HOME}" "${ZSH_DATA_HOME}/plugins" "${ZSH_DATA_HOME}/functions" "${ZSH_DATA_HOME}/scripts" "${ZSH_DATA_HOME}/site-functions" "${ZSH_CACHE_HOME}"
 
 chmod 700 "${ZSH_TMP_DIR}" "${ZSH_DATA_HOME}"
 
@@ -36,8 +36,8 @@ if [[ -n "$_ZPM_PARALLEL_RUNNER" ]]; then
   elif [[ "$_ZPM_PARALLEL_RUNNER" = 'xargs' ]]; then
     _zpm_use_xargs_runner
   else
-    echo "Can't detect parallel runner"
-    return 0
+    print -u2 "zpm: unknown _ZPM_PARALLEL_RUNNER '${_ZPM_PARALLEL_RUNNER}', using xargs"
+    _zpm_use_xargs_runner
   fi
 else
   if (( $+commands[parallel] )); then
@@ -54,9 +54,12 @@ declare -Ag _ZPM_plugins_full=( '@zpm' '@zpm' )
 
 sched +1 @zpm-background-initialization
 
+# Byte-compiles what plugins source while they load; @zpm-background-initialization
+# removes it. Files outside the plugins dir (~/.zshrc, a virtualenv's activate) are left
+# alone, and -U keeps the user's aliases out of plugin code.
 function source() {
-  if [[ ! "${1}.zwc" -nt "${1}" ]]; then
-    zcompile "${1}" 2>/dev/null
+  if [[ "${1:a}" == "${_ZPM_PLUGINS_DIR:a}/"* && ! "${1}.zwc" -nt "${1}" ]]; then
+    zcompile -U -- "${1}" 2>/dev/null
   fi
 
   builtin source "$@"

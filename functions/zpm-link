@@ -28,10 +28,11 @@ else
   return 1
 fi
 
-local Plugin_dir_str="${Plugin_dir/"$HOME"/\$HOME}"
-local spec="@${Plugin_type}/${Plugin_basename},origin:${Plugin_dir_str}"
+local spec="@${Plugin_type}/${Plugin_basename},origin:${Plugin_dir}"
+# Written in double quotes into ~/.zshrc, where $HOME expands again
+local spec_hint="@${Plugin_type}/${Plugin_basename},origin:${Plugin_dir/#$HOME\//\$HOME/}"
 
 zpm load "$spec"
-print "Linked and loaded plugin: ${spec}"
-print "To load automatically on startup, add to your ~/.zshrc:"
-print "  zpm load \"${spec}\""
+print -r -- "Linked and loaded plugin: ${spec}"
+print -r -- "To load automatically on startup, add to your ~/.zshrc:"
+print -r -- "  zpm load \"${spec_hint}\""

@@ -6,13 +6,17 @@ autoload -Uz @zpm-get-plugin-file-path
 
 local fx="${0:h:h}/fixtures/filepath"
 
-# Workarounds (resolve by name, no file check on the special path string)
+# zsh-users plugins ship both zsh-<name>.zsh and zsh-<name>.plugin.zsh; the
+# former is their entry point
 assert_eq "${fx}/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh" \
   "$(@zpm-get-plugin-file-path 'zsh-users/zsh-syntax-highlighting' "${fx}/zsh-syntax-highlighting" 'zsh-syntax-highlighting')" \
-  'zsh-syntax-highlighting workaround'
-assert_eq "${fx}/anything/zsh-history-substring-search.zsh" \
-  "$(@zpm-get-plugin-file-path 'zsh-users/zsh-history-substring-search' "${fx}/anything" 'zsh-history-substring-search')" \
-  'zsh-history-substring-search workaround'
+  'zsh-syntax-highlighting entry file'
+assert_eq "${fx}/zsh-history-substring-search/zsh-history-substring-search.zsh" \
+  "$(@zpm-get-plugin-file-path 'zsh-users/zsh-history-substring-search' "${fx}/zsh-history-substring-search" 'zsh-history-substring-search')" \
+  'zsh-history-substring-search entry file'
+assert_eq "${fx}/zsh-history-substring-search/zsh-history-substring-search.zsh" \
+  "$(@zpm-get-plugin-file-path 'zsh-users/zsh-history-substring-search,async' "${fx}/zsh-history-substring-search" 'zsh-history-substring-search')" \
+  'zsh-history-substring-search entry file with tags'
 
 # <basename>.zsh
 assert_eq "${fx}/by-name/foo.zsh" \

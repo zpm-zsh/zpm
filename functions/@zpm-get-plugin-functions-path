@@ -1,10 +1,13 @@
 #!/usr/bin/env zsh
 
+# Prints the directory whose files go to $fpath and, when only some of them do, a
+# second line with the pattern they match.
+
 local Plugin="$1"
 local Plugin_path="$2"
 
 # Workaround for sindresorhus/pure
-if [[ "$Plugin" == 'sindresorhus/pure' ]]; then
+if [[ "${Plugin%%,*}" == 'sindresorhus/pure' ]]; then
   echo "${Plugin_path:a}"
   return
 fi
@@ -17,8 +20,9 @@ elif [[ -d "${Plugin_path}/functions" ]]; then
   zpm_fpath="${Plugin_path}/functions"
   echo "${zpm_fpath:a}"
 else
-  for file in "${Plugin_path}/_"*(N); do
+  local -a completions=( "${Plugin_path}/_"*(N) )
+  if (( $#completions )); then
     echo "${Plugin_path:a}"
-    return
-  done
+    echo '_*'
+  fi
 fi

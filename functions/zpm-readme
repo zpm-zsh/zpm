@@ -24,6 +24,7 @@ else
   viewer='cat'
 fi
 
+local plugin candidate
 for plugin in "${plugins[@]}"; do
   local Plugin_name="$(@zpm-get-plugin-name "$plugin")"
   local Plugin_path="$(@zpm-get-plugin-path "$Plugin_name")"

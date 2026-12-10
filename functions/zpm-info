@@ -18,7 +18,7 @@ if (( ! $#plugins )); then
   fi
 fi
 
-typeset -gA c=(
+local -A c=(
   reset   $'\e[0m'
   bold    $'\e[1m'
   dim     $'\e[2m'
@@ -29,6 +29,7 @@ typeset -gA c=(
 )
 [[ "$CLICOLOR" == "0" ]] && c=()
 
+local plugin
 for plugin in "${plugins[@]}"; do
   local Plugin_name="$(@zpm-get-plugin-name "$plugin")"
   local Plugin_type="$(@zpm-get-plugin-type "$Plugin_name")"

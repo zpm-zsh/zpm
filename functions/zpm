@@ -25,7 +25,7 @@ fi
 if [[ "$1" == 'u' || "$1" == 'up' || "$1" == 'upgrade' ]]; then
   shift
   @zpm-upgrade "$@"
-  return 0
+  return
 fi
 
 if [[ "$1" == 'c' || "$1" == 'cl' || "$1" == 'clean' ]]; then
@@ -60,7 +60,7 @@ fi
 if is-callable "zpm-$1"; then
   local call_fn=$1
   shift
-  "zpm-${call_fn}" $@
+  "zpm-${call_fn}" "$@"
   return 0
 fi
 

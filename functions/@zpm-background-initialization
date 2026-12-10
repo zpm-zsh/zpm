@@ -4,72 +4,67 @@ rehash
 compinit -i -d "${_ZPM_COMPDUMP}"
 unfunction source 2>/dev/null
 
-echo "$is" >! $ZSH_TMP_DIR/is
-
 local _ZPM_TMP="$(mktemp)"
 local _ZPM_TMP_ASYNC="$(mktemp)"
+local plugin file
 
 {
-  echo "autoload -Uz -- @zpm-clean $_ZPM_autoload"
+  print -r -- "typeset -ga _ZPM_autoload=( ${(j: :)${(@q)_ZPM_autoload}} )"
+  print -r -- 'autoload -Uz -- @zpm-clean $_ZPM_autoload'
   echo
-  echo 'compinit -i -C -d "${_ZPM_COMPDUMP}"'
+  print -r -- 'compinit -i -C -d "${_ZPM_COMPDUMP}"'
   echo
 
   for plugin in ${_ZPM_plugins_for_source}; do
-    local file="$_ZPM_file_for_source["$plugin"]"
+    file="$_ZPM_file_for_source["$plugin"]"
+
+    # zpm.zsh sources it before it picks the cache
+    [[ "$file" == "${_ZPM_HELPERS_FILE}" ]] && continue
 
     # Workaround for powerlevel10k
     if [[ "$plugin" == "romkatv/powerlevel10k" ]]; then
-      echo "export POWERLEVEL9K_INSTALLATION_DIR='$(@zpm-get-plugin-path $plugin)'"
+      print -r -- "export POWERLEVEL9K_INSTALLATION_DIR=${(q)$(@zpm-get-plugin-path $plugin)}"
     fi
 
     # Source the file instead of inlining its body: a plugin that locates itself via
     # $0, %N or %x must see its own path, not the cache's. The anonymous function is
     # the scope the plugin would get from @zpm-source on the cold path, so 'emulate -L'
     # and top-level 'local' do not leak into the user's shell.
-    echo "(){ local ZERO=${(q)file}; source ${(q)file}; }"
+    print -r -- "(){ local ZERO=${(q)file}; source ${(q)file}; }"
     echo
   done
 
-  echo "sched +0 source '$_ZPM_CACHE_ASYNC'"
+  # sched joins its arguments and parses them again when it fires
+  print -r -- "sched +0 ${(q)${:-source ${(q)_ZPM_CACHE_ASYNC}}}"
   echo
-
-  echo 'if [[ -s $ZSH_TMP_DIR/is ]]; then'
-  echo '  if [[ "$is" != "$(<$ZSH_TMP_DIR/is)" ]]; then'
-  echo '    @zpm-clean'
-  echo '  fi'
-  echo 'fi'
-
-  echo
-  echo
-  echo 'zpm () {}'
+  print -r -- 'zpm () {}'
 } >! "$_ZPM_TMP"
 
 {
   typeset -p _ZPM_plugins_full
-  echo 'unfunction zpm'
+  print -r -- 'unfunction zpm'
   typeset -p _zpm_parallel_format
   typeset -p _zpm_parallel_launcher
   typeset -p _zpm_parallel_item
   echo
 
   for plugin in ${_ZPM_plugins_for_async_source}; do
-    local file="$_ZPM_file_for_async_source["$plugin"]"
+    file="$_ZPM_file_for_async_source["$plugin"]"
 
     # Workaround for powerlevel10k
     if [[ "$plugin" == "romkatv/powerlevel10k" ]]; then
-      echo "export POWERLEVEL9K_INSTALLATION_DIR='$(@zpm-get-plugin-path $plugin)'"
+      print -r -- "export POWERLEVEL9K_INSTALLATION_DIR=${(q)$(@zpm-get-plugin-path $plugin)}"
     fi
 
-    echo "(){ local ZERO=${(q)file}; source ${(q)file}; }"
+    print -r -- "(){ local ZERO=${(q)file}; source ${(q)file}; }"
     echo
   done
 
-  echo "zle && zle reset-prompt"
-  echo "sched +0 source ${_ZPM_DIR}/lib/init.zsh"
+  print -r -- "zle && zle reset-prompt"
+  print -r -- "sched +0 ${(q)${:-source ${(q)_ZPM_DIR}/lib/init.zsh}}"
 } >! "$_ZPM_TMP_ASYNC"
 
-mv "$_ZPM_TMP" "$_ZPM_CACHE"
-mv "$_ZPM_TMP_ASYNC" "$_ZPM_CACHE_ASYNC"
+command mv -f "$_ZPM_TMP" "$_ZPM_CACHE"
+command mv -f "$_ZPM_TMP_ASYNC" "$_ZPM_CACHE_ASYNC"
 
 (@zpm-compile 2>/dev/null &)

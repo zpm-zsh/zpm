@@ -36,6 +36,31 @@ sandbox="$(mktemp -d)"
   local hook_marker="${sandbox}/hook-ran"
   "${_ZPM_DIR}/bin/@zpm-plugin-helper" install "@empty/hook-pkg,hook:touch ${hook_marker}"
   assert_eq '1' "$([[ -f "${hook_marker}" ]] && echo 1 || echo 0)" 'hook command executed after install'
+
+  # Test 6: upgrade brings submodules up to the commit the plugin records
+  if (( ${+commands[git]} )); then
+    () {
+      local -x GIT_CONFIG_COUNT=3 GIT_CONFIG_KEY_0=protocol.file.allow GIT_CONFIG_VALUE_0=always \
+        GIT_CONFIG_KEY_1=user.name GIT_CONFIG_VALUE_1=zpm GIT_CONFIG_KEY_2=user.email GIT_CONFIG_VALUE_2=zpm@localhost
+      local sub="${sandbox}/sub" up="${sandbox}/up"
+      git init -q "${sub}" && git -C "${sub}" commit -q --allow-empty -m one
+      git init -q "${up}" && git -C "${up}" submodule -q add "${sub}" lib 2>/dev/null
+      git -C "${up}" commit -q -m one
+
+      "${_ZPM_DIR}/bin/@zpm-plugin-helper" install "@git/u/up,origin:${up}" >/dev/null
+      local plugin="${_ZPM_PLUGINS_DIR}/@git---u---up"
+
+      touch "${sub}/new-file" && git -C "${sub}" add new-file && git -C "${sub}" commit -q -m two
+      git -C "${up}/lib" pull -q 2>/dev/null && git -C "${up}" commit -q -am two
+
+      "${_ZPM_DIR}/bin/@zpm-plugin-helper" upgrade "@git/u/up,origin:${up}" >/dev/null
+      assert_eq '1' "$([[ -f "${plugin}/lib/new-file" ]] && echo 1 || echo 0)" 'upgrade updates submodules'
+    }
+  fi
+
+  # Test 7: status line is bold once
+  local colored="$(CLICOLOR=1 "${_ZPM_DIR}/bin/@zpm-plugin-helper" install '@empty/bold-pkg')"
+  assert_eq '0' "$([[ "${colored}" == *$'\e[1m\e[1m'* ]] && echo 1 || echo 0)" 'status line does not repeat bold'
 } always {
   [[ -n "${sandbox}" ]] && rm -rf "${sandbox}"
 }

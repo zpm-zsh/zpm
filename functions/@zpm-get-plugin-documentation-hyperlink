@@ -5,6 +5,7 @@ local Plugin_link="$2"
 local status_string
 
 local -a plugin_name_arr_color
+local plugin
 
 for plugin in ${(s./.)Plugin_name}; do
   if [[ "$plugin" == "@"* ]]; then

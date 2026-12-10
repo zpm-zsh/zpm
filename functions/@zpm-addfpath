@@ -1,8 +1,16 @@
 #!/usr/bin/env zsh
 
+# @zpm-addfpath <dir> [<pattern>]: copies <dir>, or only its entries matching <pattern>,
+# into the functions directory on $fpath.
+
 if (( ! ${+_ZPM_CP_FLAGS} )); then
   typeset -ga _ZPM_CP_FLAGS=()
-  [[ "$(cp --help 2>/dev/null)" == *'--remove-destination'* ]] && _ZPM_CP_FLAGS+=(--remove-destination)
+  [[ "$(command cp --help 2>/dev/null)" == *'--remove-destination'* ]] && _ZPM_CP_FLAGS+=(--remove-destination)
 fi
 
-cp -RpLf "${_ZPM_CP_FLAGS[@]}" "${1}/." "${ZSH_TMP_DIR}/functions"
+if (( $# > 1 )); then
+  local -a files=( "${1}"/${~2}(N-.) )
+  (( $#files )) && command cp -RpLf "${_ZPM_CP_FLAGS[@]}" "${files[@]}" "${ZSH_TMP_DIR}/functions"
+else
+  command cp -RpLf "${_ZPM_CP_FLAGS[@]}" "${1}/." "${ZSH_TMP_DIR}/functions"
+fi

@@ -29,9 +29,8 @@ local -a plugin_types=(
   gist,gist
 
   exec,exec
-  omz-theme,omz-theme-old
-  omz-lib,omz-lib-old
 )
+local plugin_type
 
 if [[ "$Plugin_name" == "@"* ]]; then
   if [[ "$Plugin_name" == '@zpm' ]]; then
@@ -45,10 +44,8 @@ if [[ "$Plugin_name" == "@"* ]]; then
   fi
 
   for plugin_type in ${plugin_types}; do
-    local plugin_type_key="${plugin_type%%\,*}"
-    local plugin_type="${plugin_type#*,}"
-    if [[ "$Plugin_name" == "@${plugin_type_key}/"* ]];then
-      echo "$plugin_type"
+    if [[ "$Plugin_name" == "@${plugin_type%%,*}/"* ]]; then
+      echo "${plugin_type#*,}"
       return 0
     fi
   done

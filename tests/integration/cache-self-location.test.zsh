@@ -55,9 +55,6 @@ sandbox="${$(mktemp -d):A}"  # resolved: macOS TMPDIR is /var -> /private/var
 
   @zpm-load-plugins '@dir/self-locating-async,async,source:self-locating.plugin.zsh'
 
-  # 'is' is the cache-invalidation key written to $ZSH_TMP_DIR/is. The warm shell below
-  # must use the same value, otherwise the cache tail calls @zpm-clean, which wipes
-  # ZSH_TMP_DIR and re-execs zsh.
   is='test'
   @zpm-background-initialization
 

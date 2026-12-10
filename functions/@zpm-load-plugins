@@ -4,6 +4,7 @@
 local -a Plugins_Install
 local -a Plugins_Load_Order
 local -A Plugins_Load
+local plugin plugin_name
 
 for plugin in $@; do
   local Plugin_name=$(@zpm-get-plugin-name "$plugin")

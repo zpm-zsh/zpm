@@ -34,7 +34,7 @@ fpath=("${_ZPM_DIR}/functions" $fpath)
   assert_eq 'u/c' "$(complete info @zpm '')" 'info: second argument'
   assert_eq 'FILES' "$(complete link ./a '')" 'link: files for every argument'
   assert_eq '' "$(complete clean '')" 'clean: no arguments'
-  assert_eq 'android bsd iterm linux macos msys ssh termux vscode vte' "$(complete if '')" 'if: conditions'
+  assert_eq 'android bsd darwin iterm linux macos msys openwrt ssh termux vscode vte' "$(complete if '')" 'if: conditions'
   assert_eq 'if if-not load' "$(complete if ssh '')" 'if <cond>: next command'
   assert_eq 'u/b' "$(complete if ssh load u/a '')" 'if <cond> load: further arguments'
   assert_eq 'u/a u/b' "$(complete if ssh if-not vte load '')" 'chained conditions'

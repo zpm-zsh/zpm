@@ -41,10 +41,10 @@ fi
 
 # Fpath
 if [[ "$zpm_plugin_functions_path" == "true" ]]; then
-  local Plugin_functions_path=$(@zpm-get-plugin-functions-path "$Plugin" "$Plugin_path")
-  if [[ -d "${Plugin_functions_path}" ]]; then
-    @zpm-log zpm:init:fpath "Add to \$fpath '${Plugin_functions_path}'"
-    @zpm-addfpath "${Plugin_functions_path}"
+  local -a Plugin_functions_path=( "${(@f)$(@zpm-get-plugin-functions-path "$Plugin" "$Plugin_path")}" )
+  if [[ -d "${Plugin_functions_path[1]}" ]]; then
+    @zpm-log zpm:init:fpath "Add to \$fpath '${Plugin_functions_path[*]}'"
+    @zpm-addfpath "${Plugin_functions_path[@]}"
   fi
 fi
 

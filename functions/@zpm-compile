@@ -2,23 +2,25 @@
 
 setopt localoptions noglobdots
 
-zcompile "$_ZPM_CACHE" 2>/dev/null
-zcompile "$_ZPM_CACHE_ASYNC" 2>/dev/null
-zcompile "${_ZPM_COMPDUMP}" 2>/dev/null
-zcompile "${HOME}/.zshrc" 2>/dev/null
-zcompile "${HOME}/.zshrc.local" 2>/dev/null
-zcompile "${_ZPM_DIR}/zpm.zsh" 2>/dev/null
-zcompile "${_ZPM_DIR}/lib/init.zsh" 2>/dev/null
-zcompile "${_ZPM_DIR}/lib/imperative.zsh" 2>/dev/null
+# -U: zpm's and plugins' code must not get the aliases of the shell compiling it.
+# The user's own rc files may rely on their aliases, so they are compiled with them.
+zcompile -U -- "$_ZPM_CACHE" 2>/dev/null
+zcompile -U -- "$_ZPM_CACHE_ASYNC" 2>/dev/null
+zcompile -U -- "${_ZPM_COMPDUMP}" 2>/dev/null
+zcompile -- "${HOME}/.zshrc" 2>/dev/null
+zcompile -- "${HOME}/.zshrc.local" 2>/dev/null
+zcompile -U -- "${_ZPM_DIR}/zpm.zsh" 2>/dev/null
+zcompile -U -- "${_ZPM_DIR}/lib/init.zsh" 2>/dev/null
+zcompile -U -- "${_ZPM_DIR}/lib/imperative.zsh" 2>/dev/null
 
 # The caches source these files by path, so an uncompiled one is re-parsed on every
 # startup. @zpm-source usually compiles them via the `source` override, but that
 # override is installed after zpm-zsh/helpers is already loaded (lib/imperative.zsh),
 # and a plugin upgraded since the last cache build has a stale .zwc.
-local file
+local file dir i
 for file in "${_ZPM_file_for_source[@]}" "${_ZPM_file_for_async_source[@]}"; do
   if [[ -f "$file" && ! "${file}.zwc" -nt "$file" ]]; then
-    zcompile -- "$file" 2>/dev/null
+    zcompile -U -- "$file" 2>/dev/null
   fi
 done
 
@@ -26,11 +28,10 @@ for dir in $fpath; do
   if [[ -d "$dir" && -w "$dir" ]]; then
     for i in "${dir}"/**/*(N-.); do
       if [[ "${i}" != *".zwc" && "${i}" != */.git/* && ! "${i}.zwc" -nt "${i}" ]]; then
-        zcompile -- "${i}" 2>/dev/null
+        zcompile -U -- "${i}" 2>/dev/null
       fi
     done
   fi
 done
 
 return 0
-

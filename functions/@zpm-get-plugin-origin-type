@@ -25,6 +25,7 @@ local -a plugin_origin_types=(
 
   exec,exec
 )
+local plugin_origin_type
 
 if [[ "$Plugin_name" == "@"* ]]; then
   if [[ "$Plugin_name" == '@zpm' ]]; then
@@ -38,10 +39,8 @@ if [[ "$Plugin_name" == "@"* ]]; then
   fi
 
   for plugin_origin_type in ${plugin_origin_types}; do
-    local plugin_origin_type_key="${plugin_origin_type%%\,*}"
-    local plugin_origin_type="${plugin_origin_type#*,}"
-    if [[ "$Plugin_name" == "@${plugin_origin_type_key}/"* ]]; then
-      echo "$plugin_origin_type"
+    if [[ "$Plugin_name" == "@${plugin_origin_type%%,*}/"* ]]; then
+      echo "${plugin_origin_type#*,}"
       return 0
     fi
   done

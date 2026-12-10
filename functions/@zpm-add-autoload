@@ -1,5 +1,6 @@
 #!/usr/bin/env zsh
 
+local autoload_file
 for autoload_file in ${(s.:.)1}; do
   [[ -z "${autoload_file}" ]] && continue
   _ZPM_autoload+=("${autoload_file}")

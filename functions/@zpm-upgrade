@@ -1,15 +1,26 @@
 #!/usr/bin/env zsh
 
-typeset -a _Plugins_Upgrade=($@)
-typeset -a _Plugins_Upgrade_full=()
+local -a _Plugins_Upgrade=("$@")
+local -a _Plugins_Upgrade_full=()
+local -a _Plugins_Unknown=()
+local plugin
 
 if (( ! $# )); then
   _Plugins_Upgrade=("${(k)_ZPM_plugins_full[@]}")
 fi
 
-for plugin in $_Plugins_Upgrade; do
-  _Plugins_Upgrade_full+=($_ZPM_plugins_full[$plugin])
+for plugin in "${_Plugins_Upgrade[@]}"; do
+  if (( ${+_ZPM_plugins_full[$plugin]} )); then
+    _Plugins_Upgrade_full+=("${_ZPM_plugins_full[$plugin]}")
+  else
+    _Plugins_Unknown+=("$plugin")
+  fi
 done
+
+if (( $#_Plugins_Unknown )); then
+  print -u2 "zpm: not loaded, nothing upgraded: ${(j:, :)_Plugins_Unknown}"
+  return 1
+fi
 
 @zpm-launch-plugin-helper upgrade "${_Plugins_Upgrade_full[@]}"
 

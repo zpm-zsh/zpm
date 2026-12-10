@@ -13,7 +13,7 @@ make test     # Run zsh tests/run.zsh (all tests/**/*.test.zsh)
 zsh tests/unit/plugin-name.test.zsh
 
 # Manual testing: clear cache and restart shell
-rm -rf "${TMPDIR:-/tmp}/zsh-${UID}"
+zpm clean   # or remove $ZSH_TMP_DIR (default ${XDG_RUNTIME_DIR:-${TMPDIR:-/tmp}}/zsh-$UID)
 exec zsh
 
 # Enable debug logging
@@ -48,8 +48,11 @@ zpm load <plugin-spec>
 ```
 
 After all plugins load, `@zpm-background-initialization` generates two cache files:
-- `$ZSH_TMP_DIR/zpm-cache.zsh` — sync plugins (loaded on startup)
-- `$ZSH_TMP_DIR/zpm-cache-async.zsh` — async plugins (scheduled)
+- `$ZSH_TMP_DIR/zpm-cache-<conditions>.zsh` — sync plugins (loaded on startup)
+- `$ZSH_TMP_DIR/zpm-cache-async-<conditions>.zsh` — async plugins (scheduled)
+
+`<conditions>` lists the `is[]` keys set to 1 (e.g. `linux-ssh-vte`). zpm.zsh sources
+zpm-zsh/helpers itself before it picks the cache, so the sync cache leaves helpers out.
 
 Both are zcompiled by `@zpm-compile`.
 
@@ -93,15 +96,15 @@ Plugin install/upgrade runs via one of (detected in order): GNU Parallel, Rush, 
 
 ### Known workarounds
 
-Hardcoded special handling exists in `@zpm-get-plugin-file-path` and `@zpm-background-initialization` for: powerlevel10k, zsh-syntax-highlighting, zsh-history-substring-search, sindresorhus/pure.
+Hardcoded special handling exists in `@zpm-background-initialization` for powerlevel10k and in `@zpm-get-plugin-functions-path` for sindresorhus/pure.
 
 ## Conventions
 
 - All core functions are prefixed `@zpm-` and live in `functions/` as individual files for autoloading
 - Follows PMSPEC `0fbs` (Zsh Plugin Standard)
 - The `ZERO` (`$0`) variable is set during plugin sourcing so plugins can find their own directory
-- The `source` builtin is overridden during init to auto-zcompile files
-- Cache invalidation: conditions stored in `$ZSH_TMP_DIR/is`, regenerated on mismatch or `zpm clean`
+- The `source` builtin is overridden during init to auto-zcompile (`-U`) files under the plugins dir
+- Cache invalidation: one cache per set of conditions; `zpm clean` removes them all
 
 ## Testing
 

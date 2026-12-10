@@ -14,9 +14,13 @@ assert_eq "${fx:a}/custom" "$(@zpm-get-plugin-functions-path 'sindresorhus/pure'
 assert_eq "${fx:a}/has-functions/functions" \
   "$(@zpm-get-plugin-functions-path 'u/x' "${fx}/has-functions")" 'prefers functions/ dir'
 
-# _* files → plugin dir as fpath
-assert_eq "${fx:a}/has-underscore" \
+# _* files → plugin dir, restricted to the _* files
+assert_eq "${fx:a}/has-underscore"$'\n''_*' \
   "$(@zpm-get-plugin-functions-path 'u/x' "${fx}/has-underscore")" 'underscore files use plugin dir'
+
+# pure workaround matches the plugin name, whatever tags follow
+assert_eq "${fx:a}/custom" "$(@zpm-get-plugin-functions-path 'sindresorhus/pure,async' "${fx}/custom")" \
+  'pure workaround with tags'
 
 # ,fpath: tag
 assert_eq "${fx:a}/custom/lib" \

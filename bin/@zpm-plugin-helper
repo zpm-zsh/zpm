@@ -5,6 +5,7 @@ fpath+=("${_ZPM_DIR}/functions" "${ZSH_TMP_DIR}/functions")
 function _msg() {
   local msg
   local color
+  local symbol
 
   if [[ "$Command" == "install" ]]; then
     if [[ "$1" == "skip" ]]; then
@@ -36,7 +37,7 @@ function _msg() {
     fi
   fi
 
-  echo "${color}${c[bold]}${msg}${c[reset]} ${Plugin_documentation_hyperlink} ${color}${symbol}${c[reset]}"
+  echo "${color}${msg}${c[reset]} ${Plugin_documentation_hyperlink} ${color}${symbol}${c[reset]}"
 }
 
 if [[ "$CLICOLOR" != "0" ]]; then
@@ -64,7 +65,6 @@ autoload -Uz                              \
   @zpm-get-plugin-origin-type             \
   @zpm-get-plugin-path                    \
   @zpm-get-plugin-type                    \
-  @zpm-get-plugin-vcs-root-path           \
   @zpm-get-plugin-destination-path        \
   @zpm-log
 
@@ -96,7 +96,8 @@ if [[ "$Plugin_origin_type" == 'git' ]]; then
     mkdir -p "${Plugin_destination_path}/.."
     git clone --recursive "${Plugin_origin}" --depth 1 --single-branch "${Plugin_destination_path}" </dev/null >/dev/null 2>/dev/null
   else
-    git --git-dir="${Plugin_destination_path}/.git/" --work-tree="${Plugin_destination_path}" pull </dev/null >/dev/null 2>/dev/null
+    git -C "${Plugin_destination_path}" pull --recurse-submodules </dev/null >/dev/null 2>/dev/null &&
+      git -C "${Plugin_destination_path}" submodule update --init --recursive </dev/null >/dev/null 2>/dev/null
   fi
   _msg $?
 elif [[ "$Plugin_origin_type" == 'remote' ]]; then

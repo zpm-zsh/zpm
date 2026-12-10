@@ -1,6 +1,7 @@
 #compdef zpm
 #autoload
 
+local plugin omz_plugin omz_lib omz_theme
 local _zpm_completions_plugins_local=( @zpm )
 for plugin in "${_ZPM_PLUGINS_DIR}/"*; do
   _zpm_completions_plugins_local+=( ${${plugin:t}//---/\/} )
@@ -20,13 +21,8 @@ if [[ -e "${_ZPM_PLUGINS_DIR}/@omz" ]]; then
   done
 fi
 
-local _zpm_completions_plugins_installed=($(
-    printf '%s\n%s\n' "${_zpm_completions_plugins_local[@]}" | sort | uniq
-))
-
-local _zpm_completions_plugins_loadable=($(
-    printf '%s\n%s\n' "${_zpm_completions_plugins_installed[@]}" "${(k)_ZPM_plugins_full[@]}" | sort | uniq -u
-))
+local -a _zpm_loaded_names=( "${(k)_ZPM_plugins_full[@]}" )
+local -a _zpm_completions_plugins_loadable=( "${(ou)_zpm_completions_plugins_local[@]:|_zpm_loaded_names}" )
 
 local -aU _zpm_upgrade_plugins=(@zpm ${(k)_ZPM_plugins_full})
 
@@ -53,7 +49,9 @@ local _zpm_all_args=(
 local _zpm_completions_if_args=(
   'linux:Linux OS'
   'bsd:BSD OS'
+  'darwin:Darwin (macOS)'
   'macos:MacOS'
+  'openwrt:OpenWrt'
   'android:Android OS'
   'termux:Termux app'
   'ssh:SSH session'
@@ -62,7 +60,6 @@ local _zpm_completions_if_args=(
   'vscode:VSCode terminal'
   'iterm:iTerm2 terminal'
 )
-local _zpm_loaded_plugins=(${(k)_ZPM_plugins_full})
 
 _arguments '*:: :->subcmds' && return 0
 

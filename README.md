@@ -187,6 +187,8 @@ zpm-zsh/zpm-link
 zpm-zsh/create-zsh-plugin
 ```
 
+`zpm-zsh/zpm-readme`, `zpm-zsh/zpm-info` and `zpm-zsh/zpm-link` were separate plugins when this was measured; since 6.2 they are built in as `zpm readme`, `zpm info` and `zpm link`, so do not load them.
+
 </p>
 </details>
 
@@ -440,7 +442,8 @@ zpm if-not <condition> load <plugin>
 
 #### Available Conditions:
 - `linux` — Linux operating system
-- `macos` — macOS (Darwin)
+- `macos`, `darwin` — macOS (Darwin)
+- `android` — Android
 - `bsd` — BSD variants (FreeBSD, OpenBSD, NetBSD)
 - `openwrt` — OpenWrt router environment
 - `termux` — Android Termux
@@ -517,7 +520,7 @@ zpm load @remote/git-quick-stats,origin:https://raw.githubusercontent.com/arzzen
 | `BITBUCKET_MIRROR` | `https://bitbucket.org` | Custom mirror URL for Bitbucket |
 | `ZSH_DATA_HOME` | `${XDG_DATA_HOME:-$HOME/.local/share}/zsh` | Root directory for installed plugins |
 | `ZSH_CACHE_HOME` | `${XDG_CACHE_HOME:-$HOME/.cache}/zsh` | Root directory for `zcompdump` |
-| `ZSH_TMP_DIR` | `/tmp/zsh-${UID:-user}` | Directory for compiled cache, aggregated functions and bin files |
+| `ZSH_TMP_DIR` | `${XDG_RUNTIME_DIR:-${TMPDIR:-/tmp}}/zsh-$UID` | Directory for compiled cache, aggregated functions and bin files. Must be a directory owned by you and not a symlink, otherwise ZPM warns and uses a new private one |
 
 ```sh
 # Example: configuration before sourcing zpm.zsh
@@ -578,6 +581,17 @@ When contributing changes, add information about them to the changelog in the **
 
   - Complete every argument of `zpm load`, `zpm upgrade`, `zpm info`, `zpm readme` and `zpm link`, not only the first; skip plugins already typed
   - Declare zsh 5.1 as the minimum supported version and test it, along with busybox (Alpine), in CI
+  - Compile autoload functions without the user's aliases, so `alias cp='cp -i'` no longer makes `zpm` ask before overwriting files in its cache. Delete stale `*.zwc` files in plugin `functions/` directories once to pick up the fix
+  - Compile the caches, zpm itself and plugin files with `zcompile -U` too, and compile only files under the plugins directory while plugins load
+  - Move the default `ZSH_TMP_DIR` to `${XDG_RUNTIME_DIR:-${TMPDIR:-/tmp}}/zsh-$UID` and refuse to source a cache from a directory that is not yours or is a symlink
+  - Keep one cache per set of `zpm if` conditions: switching between, e.g., a local and an SSH session no longer wipes the cache and restarts the shell
+  - Complete the `darwin` and `openwrt` conditions
+  - `zpm link`: load the plugin from its real path; only the printed `~/.zshrc` line uses `$HOME`
+  - For a plugin without `functions/`, copy only its `_*` completions to `$fpath`, not the whole repository
+  - `zpm upgrade`: update git submodules; refuse plugin names that are not loaded instead of skipping them and clearing the cache
+  - An unknown `_ZPM_PARALLEL_RUNNER` falls back to xargs with a warning instead of stopping zpm.zsh half-way
+  - Pass empty arguments to `zpm <command>` extensions; stop leaking loop variables into the shell
+  - Remove the `@omz-theme/` and `@omz-lib/` prefixes, renamed in 5.0
 
 - 6.2
 

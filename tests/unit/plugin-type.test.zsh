@@ -29,9 +29,10 @@ assert_eq 'remote'    "$(@zpm-get-plugin-type '@remote/x')"      'remote'
 assert_eq 'gist'      "$(@zpm-get-plugin-type '@gist/x')"        'gist'
 assert_eq 'exec'      "$(@zpm-get-plugin-type '@exec/x')"        'exec'
 assert_eq 'empty'     "$(@zpm-get-plugin-type '@empty/x')"       'empty'
-assert_eq 'omz-theme-old' "$(@zpm-get-plugin-type '@omz-theme/x')" 'omz-theme legacy'
-assert_eq 'omz-lib-old'   "$(@zpm-get-plugin-type '@omz-lib/x')"   'omz-lib legacy'
 
 # Failure edges
 assert_fail @zpm-get-plugin-type '@unknown/x' 'unknown @type fails'
+# Renamed to @omz/theme/ and @omz/lib/ in 5.0; nothing could install them
+assert_fail @zpm-get-plugin-type '@omz-theme/x' 'legacy @omz-theme/ prefix fails'
+assert_fail @zpm-get-plugin-type '@omz-lib/x' 'legacy @omz-lib/ prefix fails'
 assert_fail @zpm-get-plugin-type 'singleword' 'bare word without slash fails'
