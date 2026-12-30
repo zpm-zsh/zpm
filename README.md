@@ -63,12 +63,18 @@ Zpm is a plugin manager for ZSH who combines the imperative and declarative appr
 
 ZPM achieves near-instant shell startup by resolving the whole plugin set ahead of time into a single byte-compiled cache (`zpm-cache.zsh.zwc`) and asynchronous runner (`zpm-cache-async.zsh.zwc`). The cache sources each plugin's own byte-compiled file directly, so plugins that locate themselves via `$0` keep working. On subsequent shell startups, no plugin manager logic and no plugin discovery are executed—only the pre-compiled cache is sourced.
 
-| Plugin Manager / Setup | Cold Start / Initialization | Warm Interactive Startup (50+ plugins) |
+The time zpm itself takes to start a shell with 50 empty plugins, on an AMD Ryzen 9 8945HS with zsh 5.9.3:
+
+| Start | When | Time |
 |---|---|---|
-| **ZPM** | ~0.8s – 2.0s (first run only) | **~0.006s – 0.050s** (compiled cache) |
-| **Zinit (Turbo mode)** | ~0.5s – 1.5s | ~0.100s – 0.150s |
-| **Oh-My-Zsh** | N/A (linear sourcing) | ~0.200s – 0.450s |
-| **Antigen** | ~1.0s – 3.0s | ~0.250s – 0.500s |
+| Cold | No cache: after `zpm clean` or `zpm upgrade`, for a new set of `zpm if` conditions, and after a reboot if `$ZSH_TMP_DIR` is on tmpfs, as `$XDG_RUNTIME_DIR` usually is | ~15 ms |
+| Warm | Every other start | ~3 ms |
+
+Your plugins add their own time to both, and installing missing plugins adds to the first start. To measure it on your machine:
+
+```sh
+zsh tests/startup/bench.zsh
+```
 
 <details>
   <summary>Benchmark details on Intel I7-8750H, SanDisk SD7SN6S, 16GB RAM</summary>
@@ -592,6 +598,8 @@ When contributing changes, add information about them to the changelog in the **
   - An unknown `_ZPM_PARALLEL_RUNNER` falls back to xargs with a warning instead of stopping zpm.zsh half-way
   - Pass empty arguments to `zpm <command>` extensions; stop leaking loop variables into the shell
   - Remove the `@omz-theme/` and `@omz-lib/` prefixes, renamed in 5.0
+  - Load plugins without a subshell per lookup, which makes a start without a cache faster: ~15 ms instead of ~99 ms for 50 empty plugins
+  - Replace the comparison with other plugin managers in Stats, which had no measurements behind it, with a benchmark you can run: `tests/startup/bench.zsh`
 
 - 6.2
 

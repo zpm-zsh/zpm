@@ -1,3 +1,12 @@
 #!/usr/bin/env zsh
 
-echo "${1%%,*}"
+# Prints the plugin name from its spec.
+# With -r, sets REPLY to it instead.
+if [[ "$1" != '-r' ]]; then
+  local REPLY
+  @zpm-get-plugin-name -r "$@" && print -r -- "$REPLY"
+  return
+fi
+shift
+
+REPLY="${1%%,*}"

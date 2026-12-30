@@ -1,5 +1,15 @@
 #!/usr/bin/env zsh
 
+# Prints the file to source, failing if there is none.
+# With -r, sets REPLY to it instead.
+if [[ "$1" != '-r' ]]; then
+  local REPLY
+  @zpm-get-plugin-file-path -r "$@" && print -r -- "$REPLY"
+  return
+fi
+shift
+REPLY=''
+
 local Plugin="${1}"
 local Plugin_path="${2}"
 local Plugin_basename="${3}"
@@ -17,23 +27,23 @@ Plugin_basename_clean=${Plugin_basename_clean%%-plugin}
 if [[ "$Plugin"  == *",source:"* ]]; then
   local Plugin_sourcefile="${${Plugin##*,source:}%%,*}"
   if [[ -n "${Plugin_sourcefile}" && -e "${Plugin_path}/${Plugin_sourcefile}" ]]; then
-    echo "${Plugin_path}/${Plugin_sourcefile}"
+    REPLY="${Plugin_path}/${Plugin_sourcefile}"
     return 0
   else
     return 1
   fi
 elif [[ -e "${Plugin_path}/${Plugin_basename_clean}.zsh" ]]; then
-  echo "${Plugin_path}/${Plugin_basename_clean}.zsh"
+  REPLY="${Plugin_path}/${Plugin_basename_clean}.zsh"
 elif [[ -e "${Plugin_path}/zsh-${Plugin_basename_clean}.zsh" ]]; then
-  echo "${Plugin_path}/zsh-${Plugin_basename_clean}.zsh"
+  REPLY="${Plugin_path}/zsh-${Plugin_basename_clean}.zsh"
 elif [[ -e "${Plugin_path}/${Plugin_basename_clean}.plugin.zsh" ]]; then
-  echo "${Plugin_path}/${Plugin_basename_clean}.plugin.zsh"
+  REPLY="${Plugin_path}/${Plugin_basename_clean}.plugin.zsh"
 elif [[ -e "${Plugin_path}/zsh-${Plugin_basename_clean}.plugin.zsh" ]]; then
-  echo "${Plugin_path}/zsh-${Plugin_basename_clean}.plugin.zsh"
+  REPLY="${Plugin_path}/zsh-${Plugin_basename_clean}.plugin.zsh"
 elif [[ -e "${Plugin_path}/${Plugin_basename_clean}.zsh-theme" ]]; then
-  echo "${Plugin_path}/${Plugin_basename_clean}.zsh-theme"
+  REPLY="${Plugin_path}/${Plugin_basename_clean}.zsh-theme"
 elif [[ -e "${Plugin_path}/init.zsh" ]]; then
-  echo "${Plugin_path}/init.zsh"
+  REPLY="${Plugin_path}/init.zsh"
 else
   return 1
 fi

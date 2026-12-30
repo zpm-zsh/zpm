@@ -1,5 +1,14 @@
 #!/usr/bin/env zsh
 
+# Prints the colon-separated functions to autoload.
+# With -r, sets REPLY to it instead.
+if [[ "$1" != '-r' ]]; then
+  local REPLY
+  @zpm-get-plugin-autoload -r "$@" && print -r -- "$REPLY"
+  return
+fi
+shift
+
 local Plugin="$1"
 local Autoload_files="$2"
 
@@ -13,4 +22,4 @@ if [[ "$Plugin"  == *",autoload:"* ]]; then
   fi
 fi
 
-echo "$Autoload_files"
+REPLY="$Autoload_files"

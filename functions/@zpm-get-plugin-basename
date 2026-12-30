@@ -1,5 +1,14 @@
 #!/usr/bin/env zsh
 
+# Prints the last segment of a plugin name.
+# With -r, sets REPLY to it instead.
+if [[ "$1" != '-r' ]]; then
+  local REPLY
+  @zpm-get-plugin-basename -r "$@" && print -r -- "$REPLY"
+  return
+fi
+shift
+
 local Plugin_name="$1"
 
-echo "${Plugin_name##*\/}"
+REPLY="${Plugin_name##*\/}"

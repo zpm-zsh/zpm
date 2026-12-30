@@ -4,17 +4,19 @@
 local -a Plugins_Install
 local -a Plugins_Load_Order
 local -A Plugins_Load
-local plugin plugin_name
+local plugin plugin_name Plugin_name Plugin_path REPLY
 
 for plugin in $@; do
-  local Plugin_name=$(@zpm-get-plugin-name "$plugin")
+  @zpm-get-plugin-name -r "$plugin"
+  Plugin_name="$REPLY"
 
   if [[ ! -z $_ZPM_plugins_full[$Plugin_name] ]]; then
     @zpm-log zpm:init:skip "Skip initialization '$Plugin_name', plugin already loaded"
   else
     _ZPM_plugins_full[$Plugin_name]="$plugin"
 
-    local Plugin_path=$(@zpm-get-plugin-path "$Plugin_name")
+    @zpm-get-plugin-path -r "$Plugin_name"
+    Plugin_path="$REPLY"
 
     if [[ ! -e $Plugin_path ]]; then
       Plugins_Install+=("$plugin")

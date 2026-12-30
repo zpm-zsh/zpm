@@ -1,13 +1,23 @@
 #!/usr/bin/env zsh
 
+# Prints the directory whose files go to $PATH, if any.
+# With -r, sets REPLY to it instead.
+if [[ "$1" != '-r' ]]; then
+  local REPLY
+  @zpm-get-plugin-bin-path -r "$@" && print -r -- "$REPLY"
+  return
+fi
+shift
+REPLY=''
+
 local Plugin="$1"
 local Plugin_path="$2"
 
 local zpm_path
 if [[ "$Plugin" == *",path:"* ]]; then
   zpm_path="${Plugin_path}/${${1##*,path:}%%,*}"
-  echo "${zpm_path:a}"
+  REPLY="${zpm_path:a}"
 elif [[ -d "${Plugin_path}/bin" ]]; then
   zpm_path="${Plugin_path}/bin"
-  echo "${zpm_path:a}"
+  REPLY="${zpm_path:a}"
 fi

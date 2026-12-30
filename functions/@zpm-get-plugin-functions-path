@@ -1,28 +1,34 @@
 #!/usr/bin/env zsh
 
 # Prints the directory whose files go to $fpath and, when only some of them do, a
-# second line with the pattern they match.
+# second line with the pattern they match. With -r, sets REPLY to that instead.
+if [[ "$1" != '-r' ]]; then
+  local REPLY
+  @zpm-get-plugin-functions-path -r "$@" && print -r -- "$REPLY"
+  return
+fi
+shift
+REPLY=''
 
 local Plugin="$1"
 local Plugin_path="$2"
 
 # Workaround for sindresorhus/pure
 if [[ "${Plugin%%,*}" == 'sindresorhus/pure' ]]; then
-  echo "${Plugin_path:a}"
+  REPLY="${Plugin_path:a}"
   return
 fi
 
 local zpm_fpath
 if [[ "$Plugin" == *",fpath:"* ]]; then
   zpm_fpath="${Plugin_path}/${${1##*,fpath:}%%,*}"
-  echo "${zpm_fpath:a}"
+  REPLY="${zpm_fpath:a}"
 elif [[ -d "${Plugin_path}/functions" ]]; then
   zpm_fpath="${Plugin_path}/functions"
-  echo "${zpm_fpath:a}"
+  REPLY="${zpm_fpath:a}"
 else
   local -a completions=( "${Plugin_path}/_"*(N) )
   if (( $#completions )); then
-    echo "${Plugin_path:a}"
-    echo '_*'
+    REPLY="${Plugin_path:a}"$'\n''_*'
   fi
 fi

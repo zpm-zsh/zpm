@@ -2,8 +2,11 @@
 
 local Plugin="$1"
 local Plugin_name="$2"
-local Plugin_basename=$(@zpm-get-plugin-basename "$Plugin_name")
-local Plugin_path=$(@zpm-get-plugin-path "$Plugin_name")
+local REPLY
+@zpm-get-plugin-basename -r "$Plugin_name"
+local Plugin_basename="$REPLY"
+@zpm-get-plugin-path -r "$Plugin_name"
+local Plugin_path="$REPLY"
 
 local zpm_plugin_source=true
 local zpm_plugin_async=false
@@ -41,7 +44,8 @@ fi
 
 # Fpath
 if [[ "$zpm_plugin_functions_path" == "true" ]]; then
-  local -a Plugin_functions_path=( "${(@f)$(@zpm-get-plugin-functions-path "$Plugin" "$Plugin_path")}" )
+  @zpm-get-plugin-functions-path -r "$Plugin" "$Plugin_path"
+  local -a Plugin_functions_path=( "${(@f)REPLY}" )
   if [[ -d "${Plugin_functions_path[1]}" ]]; then
     @zpm-log zpm:init:fpath "Add to \$fpath '${Plugin_functions_path[*]}'"
     @zpm-addfpath "${Plugin_functions_path[@]}"
@@ -50,7 +54,8 @@ fi
 
 # Bin path
 if [[ "$zpm_plugin_bin_path" == "true" ]]; then
-  local Plugin_bin_path=$(@zpm-get-plugin-bin-path "$Plugin" "$Plugin_path")
+  @zpm-get-plugin-bin-path -r "$Plugin" "$Plugin_path"
+  local Plugin_bin_path="$REPLY"
   if [[ -d "$Plugin_bin_path" ]]; then
     @zpm-log zpm:init:path "Add to \$PATH '${Plugin_bin_path}'"
     @zpm-addpath "${Plugin_bin_path}"
@@ -59,8 +64,8 @@ fi
 
 # Source plugin
 if [[ "$zpm_plugin_source" == "true" ]]; then
-  local _ZPM_plugin_file_path=$( @zpm-get-plugin-file-path "${Plugin}" "${Plugin_path}" "${Plugin_basename}" )
-  if [[ -n "$_ZPM_plugin_file_path" ]]; then
+  if @zpm-get-plugin-file-path -r "${Plugin}" "${Plugin_path}" "${Plugin_basename}"; then
+    local _ZPM_plugin_file_path="$REPLY"
     if [[ "$zpm_plugin_async" == "true" ]]; then
       @zpm-async-source "${Plugin_name}" "${_ZPM_plugin_file_path}"
     else
@@ -74,7 +79,8 @@ else
 fi
 
 # Autoload
-local Plugin_autoload_files=$(@zpm-get-plugin-autoload "$Plugin" "$zpm_plugin_autoload")
+@zpm-get-plugin-autoload -r "$Plugin" "$zpm_plugin_autoload"
+local Plugin_autoload_files="$REPLY"
 if [[ -n "$Plugin_autoload_files" ]]; then
   @zpm-log zpm:init:autoload "Autoload ${Plugin_autoload_files}"
   @zpm-add-autoload "$Plugin_autoload_files"
