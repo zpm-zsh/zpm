@@ -29,8 +29,10 @@ else
 fi
 
 local spec="@${Plugin_type}/${Plugin_basename},origin:${Plugin_dir}"
-# Written in double quotes into ~/.zshrc, where $HOME expands again
-local spec_hint="@${Plugin_type}/${Plugin_basename},origin:${Plugin_dir/#$HOME\//\$HOME/}"
+# Written in double quotes into ~/.zshrc, where $HOME expands again. Plugin_dir has its
+# symlinks resolved, so $HOME must have too.
+local home="${HOME:A}"
+local spec_hint="@${Plugin_type}/${Plugin_basename},origin:${Plugin_dir/#$home\//\$HOME/}"
 
 zpm load "$spec"
 print -r -- "Linked and loaded plugin: ${spec}"

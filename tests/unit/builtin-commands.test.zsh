@@ -32,10 +32,14 @@ sandbox="$(mktemp -d)"
   touch "${local_plugin_dir}/my-local-plugin.plugin.zsh"
   local link_output="$(HOME="${sandbox}" zpm-link "${local_plugin_dir}")"
   assert_match 'Linked and loaded plugin' "$link_output" 'zpm-link links local plugin directory'
-  assert_eq "${local_plugin_dir}" "$(cd "${_ZPM_PLUGINS_DIR}/@dir---my-local-plugin" 2>/dev/null && pwd -P)" \
+  assert_eq "${local_plugin_dir:A}" "$(cd "${_ZPM_PLUGINS_DIR}/@dir---my-local-plugin" 2>/dev/null && pwd -P)" \
     'zpm-link: the link points at the real directory'
   assert_match 'zpm load "@dir/my-local-plugin,origin:\$HOME/my-local-plugin"' "$link_output" \
     'zpm-link: the hint for ~/.zshrc uses $HOME'
+  ln -s "${sandbox}" "${sandbox}/home-link"
+  assert_match 'zpm load "@dir/my-local-plugin,origin:\$HOME/my-local-plugin"' \
+    "$(HOME="${sandbox}/home-link" zpm-link "${local_plugin_dir}")" \
+    'zpm-link: the hint uses $HOME when $HOME is a symlink'
 
   # Arguments reach extension commands unchanged, empty ones included
   (( ${+functions[is-callable]} )) || is-callable() { (( ${+functions[$1]} || ${+commands[$1]} )) }
